@@ -370,7 +370,7 @@
     if ((tab === 'now' || tab === 'plan') && !sheet.open && !typing) render();
   }
   setInterval(beat, 1000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = ''; beat(); checkOffline(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = ''; beat(); checkOffline(); if (navigator.onLine) navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } });
 
   /* ---------- Offline copy ---------- */
   const NEED = ['index.html', 'app.css', 'app.js', 'data.js', 'map.js', 'mapdata.js', 'fonts/overpass-latin-wght-normal.woff2'];
