@@ -11,6 +11,11 @@ window.TRIP = (() => {
 
   // kind: town, sight, stop, help
   const PLACES = {
+    bus: { n: 'Busselton', at: [-33.64489, 115.34617], kind: 'town', q: 'Busselton Jetty WA 6280' },
+    mr: { n: 'Margaret River', at: [-33.954, 115.073], kind: 'town' },
+    surf: { n: 'Surfers Point', at: [-33.97676, 114.98592], kind: 'sight' },
+    pem: { n: 'Pemberton', at: [-34.444, 116.035], kind: 'town' },
+    wal: { n: 'Walpole', at: [-34.977, 116.733], kind: 'town' },
     perth: { n: 'Perth', at: [-31.956, 115.861], kind: 'town' },
     wil: { n: 'Williams', at: [-33.029, 116.879], kind: 'town' },
     koj: { n: 'Kojonup', at: [-33.834, 117.159], kind: 'town' },
@@ -33,6 +38,9 @@ window.TRIP = (() => {
     hden: { n: 'Denmark hospital', at: [-34.95596, 117.3576], kind: 'help' },
     hmtb: { n: 'Mount Barker hospital', at: [-34.62578, 117.65442], kind: 'help' },
     halb: { n: 'Albany hospital', at: [-35.0037, 117.90484], kind: 'help' },
+    hbus: { n: 'Busselton hospital', at: [-33.65459, 115.32046], kind: 'help' },
+    hmr: { n: 'Margaret River hospital', at: [-33.95208, 115.07107], kind: 'help' },
+    hpem: { n: 'Pemberton hospital', at: [-34.444, 116.035], kind: 'help', q: 'Pemberton Hospital WA 6260' },
     hkoj: { n: 'Kojonup hospital', at: [-33.82928, 117.15311], kind: 'help' },
   };
 
@@ -66,6 +74,24 @@ window.TRIP = (() => {
   ];
 
   const PLANS = {
+    southwest: {
+      n: 'Busselton, Margaret River, Denmark', short: 'The long way down', drive: 'About 7 h 30 min driving, 600 km', has: ['Busselton', 'Margaret River'],
+      route: ['R', 'S', 'T'], places: ['perth', 'bus', 'mr', 'surf', 'pem', 'wal', 'den'], help: ['hbus', 'hmr', 'hpem', 'hden'], dinner: '18:30', night: '20:15',
+      items: [
+        d('06:30', 165, 'drive', 'Drive to Busselton', { to: 'bus', s: '223 km down Forrest Highway', x: ['Check fires and road closures before you leave. If there is a problem on this route, take Albany Highway instead.', 'Leave with a full tank, and lunch in the cool bag.', 'Stop once on the way to stretch and swap drivers.', 'Keep bathers and towels on top of the bags.'] }),
+        d('09:15', 60, 'see', 'Busselton foreshore', { to: 'bus', s: 'Swim, or walk on the jetty', x: ['The beach and foreshore are free.', 'Walking on the jetty costs $5 each. It is 1.8 km long and takes about 25 minutes each way, so there is time for the walk or a swim, not both.'] }),
+        d('10:15', 55, 'drive', 'Drive to Surfers Point', { to: 'surf', s: '58 km through Margaret River' }),
+        d('11:10', 60, 'see', 'Early lunch at Surfers Point', { to: 'surf', s: 'Packed lunch with a view of the surf', x: ['Free, with a picnic area and toilets.', 'Watch the surf, don’t swim here. The waves are big and the shore is rocky.', 'To save about 20 minutes, eat in Margaret River town instead.'] }),
+        d('12:10', 110, 'drive', 'Drive to Pemberton', { to: 'pem', s: '148 km. Fill up in Margaret River first.', x: ['Go south to Karridale, then Brockman Highway, Stewart Road and Vasse Highway.', 'Towns are far apart from here to Denmark, and signal comes and goes.'] }),
+        d('14:00', 15, 'home', 'Break in Pemberton', { to: 'pem', s: 'Stretch and swap drivers' }),
+        d('14:15', 95, 'drive', 'Drive to Walpole', { to: 'wal', s: '120 km on South Western Highway' }),
+        d('15:50', 15, 'home', 'Break in Walpole', { to: 'wal', s: 'Swap drivers' }),
+        d('16:05', 55, 'drive', 'Drive to Denmark', { to: 'den', s: '66 km on South Coast Highway' }),
+        d('17:00', 45, 'home', 'Buy groceries', { to: 'iga', s: 'One shop for the whole trip', list: 'food', x: ['IGA on North Street. Most listings say it is open until 8:00 pm, but some say 6:30 pm. Call 08 9848 3211 if you are running late.'] }),
+        d('17:45', 10, 'drive', 'Drive to the house', { to: 'house' }),
+        d('17:55', 35, 'home', 'Check in', { to: 'house', s: 'Open since 3:00 pm', x: ['Fridge first, then beds.', 'Find the BBQ, hot tub controls, wifi and first aid kit.'] }),
+      ],
+    },
     direct: {
       n: 'Perth to Denmark', short: 'Drive down, shop, swim', drive: 'About 5 h driving, 420 km', has: [],
       route: ['A', 'A2', 'B', 'Q'], places: ['perth', 'wil', 'koj', 'mtb', 'den', 'ocean'],
@@ -224,10 +250,24 @@ window.TRIP = (() => {
     },
   };
 
-  const START = ['direct', 'madfish', 'bluff', 'albany', 'skywalk'];
+  const START = ['southwest', 'madfish', 'bluff', 'albany', 'skywalk'];
+
+  // Raise REV when START or the starting lists change after phones already have a copy.
+  // Phones that still have the old starting plan or wording move to the new one. Anything people changed themselves is left alone.
+  const REV = 2;
+  const UPGRADE = {
+    2: {
+      plans: [[0, 'direct', 'southwest']],
+      items: {
+        'before0-1': 'Download offline maps: Denmark, Mount Barker, Porongurup, Stirling Range, Albany',
+        'before0-3': 'Ask the host about pans, BBQ, hot tub and tap water',
+      },
+      say: 'Saturday now goes through Busselton and Margaret River',
+    },
+  };
 
   // Evenings are added by date, because the Bluff Knoll check follows whichever day the climb is on.
-  const evening = (day, tomorrowIsBluff) => {
+  const evening = (day, tomorrowIsBluff, plan) => {
     if (day === 4) return [];
     const meal = { meal: day, list: 'meals' };
     if (tomorrowIsBluff) return [
@@ -237,8 +277,8 @@ window.TRIP = (() => {
       d('20:30', 30, 'home', 'Bed', { id: 'bed', pin: true, s: 'Alarms for 4:50 am' }),
     ];
     return [
-      d('18:15', 90, 'home', 'Cook and eat dinner', { id: 'dinner', ...meal }),
-      d('19:45', 60, 'home', day === 3 ? 'Pack the car, tidy, last hot tub' : 'Hot tub', { id: 'night', s: day === 3 ? 'Makes the morning easy' : 'Check the rules with the host for closing time' }),
+      d(PLANS[plan]?.dinner || '18:15', 90, 'home', 'Cook and eat dinner', { id: 'dinner', ...meal }),
+      d(PLANS[plan]?.night || '19:45', 60, 'home', day === 3 ? 'Pack the car, tidy, last hot tub' : 'Hot tub', { id: 'night', s: day === 3 ? 'Makes the morning easy' : 'Check the rules with the host for closing time' }),
     ];
   };
 
@@ -246,7 +286,8 @@ window.TRIP = (() => {
   // fn takes the current five plans and returns new ones.
   const swap = (p, id, to) => { const i = p.indexOf(id); if (i >= 0) p[i] = to; return i; };
   const BACKUPS = [
-    { id: 'roadclosed', day: 0, q: 'The Denmark–Mount Barker Road is closed', a: 'Go through Albany instead. About 30 min longer.', fn: p => { p[0] = 'viaalb'; } },
+    { id: 'albanyhwy', has: ['southwest'], q: 'Fire warning, road closed or a late start', a: 'Take Albany Highway straight to Denmark instead. About 2 h 30 min less driving, leaving at 8:00 am.', w: 'Decide before you leave Perth.', fn: p => { p[0] = 'direct'; } },
+    { id: 'roadclosed', has: ['direct'], q: 'The Denmark–Mount Barker Road is closed', a: 'Go through Albany instead. About 30 min longer.', fn: p => { p[0] = 'viaalb'; } },
     { id: 'lesswalk', has: ['madfish'], q: 'We want less walking', a: 'Drive to Madfish Bay instead of walking there.', fn: (p, i) => { p[i] = 'madfishdrive'; } },
     { id: 'wet', day: 1, has: ['madfish', 'madfishdrive'], q: 'It is wet or windy', a: 'Do The Gap today and move the William Bay beaches to Tuesday.', fn: p => { p[1] = 'gap'; let i = p.findIndex((v, n) => n > 1 && (v === 'albany' || v === 'middleton')); if (i > 0) p[i] = 'madfish'; } },
     { id: 'swapbk', has: ['bluff'], day: 2, q: 'Tomorrow looks better for the climb', a: 'Swap Monday and Tuesday.', w: 'Not for an extreme fire danger day. Pick the beach day then.', fn: p => { const t = p[3]; p[3] = 'bluff'; p[2] = t; } },
@@ -285,6 +326,9 @@ window.TRIP = (() => {
     ['Mount Barker', '08 9892 1222', '59 Langton Road', 'hmtb'],
     ['Albany', '08 9892 2222', '30 Warden Avenue, Spencer Park', 'halb'],
     ['Kojonup', '08 9831 2222', 'Spring Street', 'hkoj'],
+    ['Busselton', '08 9753 6000', 'Mill Road', 'hbus'],
+    ['Margaret River', '08 9757 0400', '17 Farrelly Street', 'hmr'],
+    ['Pemberton', '08 9776 4000', 'Railway Crescent', 'hpem'],
   ];
   const LINKS = [
     ['Emergency WA', 'https://www.emergency.wa.gov.au/', 'Bushfire warnings, fire danger, total fire bans'],
@@ -294,7 +338,7 @@ window.TRIP = (() => {
     ['Beach patrols', 'https://beachsafe.org.au/', 'Flags and conditions'],
   ];
   const SAFETY = [
-    ['Driving', ['Stop at least every 2 hours and share the driving if the insurance allows it.', 'Kangaroos are out at dawn, dusk and night. Brake in a straight line, don’t swerve.', 'Fuel up in towns: Williams, Kojonup, Mount Barker, Denmark, Albany.']],
+    ['Driving', ['Stop at least every 2 hours and share the driving if the insurance allows it.', 'Kangaroos are out at dawn, dusk and night. Brake in a straight line, don’t swerve.', 'Fuel up in the bigger towns: Busselton, Margaret River, Denmark, Mount Barker, Albany, Kojonup, Williams.']],
     ['Swimming', [FLAGS, LITTLE, 'Caught in a rip: float, raise an arm, and let it carry you until you can swim across it.']],
     ['Rocks and cliffs', [COAST]],
     ['Fire', ['Check for a total fire ban before lighting anything, including a BBQ.', 'Stay out of the bush on extreme fire danger days.', 'If a warning names where you are, leave early on the road that heads away from the fire.']],
@@ -306,9 +350,9 @@ window.TRIP = (() => {
       n: 'To do before you go', sections: [
         ['This week', [
           L('Open this app from your home screen until it says Ready offline'),
-          L('Download offline maps: Denmark, Mount Barker, Porongurup, Stirling Range, Albany'),
+          L('Download offline maps: Busselton, Margaret River, Pemberton, Walpole, Denmark, Mount Barker, Porongurup, Stirling Range, Albany'),
           L('Buy and print the 5-day park pass for 2 to 6 January', 'Skip if the car has a WA pass'),
-          L('Ask the host about pans, BBQ, hot tub and tap water'),
+          L('Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 6:00 pm'),
           L('Check allergies and what people don’t eat'),
           L('Check who else is insured to drive the car'),
           L('Save the house address and host’s number in Info'),
@@ -371,5 +415,5 @@ window.TRIP = (() => {
     ['notes', 'Other notes', 'area'],
   ];
 
-  return { DATES, DAYS, DAYS_LONG, SUN, SUNSET_MIN, PLACES, PLANS, START, evening, BACKUPS, GO, NUMBERS, HOSPITALS, LINKS, SAFETY, LISTS, MEALS, PRIVATE };
+  return { DATES, DAYS, DAYS_LONG, SUN, SUNSET_MIN, PLACES, PLANS, START, REV, UPGRADE, evening, BACKUPS, GO, NUMBERS, HOSPITALS, LINKS, SAFETY, LISTS, MEALS, PRIVATE };
 })();

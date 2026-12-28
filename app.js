@@ -23,12 +23,27 @@
   let nid = 0;
   const uid = () => 'i' + Date.now().toString(36) + (nid++).toString(36);
   const freshLists = () => Object.fromEntries(Object.entries(T.LISTS).map(([k, l]) => [k, l.sections.map(([s, items], a) => ({ s, items: items.map(([n, q], b) => ({ id: k + a + '-' + b, n, q, done: false })) }))]));
-  const fresh = () => ({ v: 1, plans: T.START.slice(), done: {}, shift: {}, lists: freshLists(), meals: {}, go: { at: 0, ok: {} }, priv: {}, theme: 'auto', maps: 'google', hide: false });
-  let saveOK = true, real = fresh();
+  const fresh = () => ({ v: 1, rev: T.REV, plans: T.START.slice(), done: {}, shift: {}, lists: freshLists(), meals: {}, go: { at: 0, ok: {} }, priv: {}, theme: 'auto', maps: 'google', hide: false });
+  let saveOK = true, real = fresh(), news = '';
+  // Move a saved copy on to the newest starting plan and wording, without touching anything people changed.
+  function upgrade(s, from) {
+    const now = freshLists();
+    for (let r = from + 1; r <= T.REV; r++) {
+      const u = T.UPGRADE[r]; if (!u) continue;
+      for (const [day, a, b] of u.plans || []) if (s.plans[day] === a) { s.plans[day] = b; delete s.shift[day]; news = u.say || ''; }
+      for (const id in u.items || {}) for (const k in now) for (const sec of now[k]) {
+        const fresh = sec.items.find(x => x.id === id), mine = fresh && (s.lists[k] || []).flatMap(x => x.items).find(x => x.id === id);
+        if (mine && mine.n === u.items[id]) Object.assign(mine, { n: fresh.n, done: false });
+      }
+    }
+    s.rev = T.REV;
+  }
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) { const got = JSON.parse(raw); if (got && got.v === 1) real = { ...real, ...got }; }
+    let old = T.REV;
+    if (raw) { const got = JSON.parse(raw); if (got && got.v === 1) { real = { ...real, ...got }; old = got.rev || 1; } }
     if (!Array.isArray(real.plans) || real.plans.length !== 5 || real.plans.some(p => !T.PLANS[p])) real.plans = T.START.slice();
+    if (old < T.REV) { upgrade(real, old); localStorage.setItem(KEY, JSON.stringify(real)); }
   } catch { saveOK = false; }
   let S = real, pre = null; // pre = { day, min } while trying out a trip time
   const save = () => { if (pre) return; try { localStorage.setItem(KEY, JSON.stringify(S)); saveOK = true; } catch { saveOK = false; } };
@@ -47,7 +62,7 @@
   /* ---------- The day: plan + evening + delays ---------- */
   function dayItems(i) {
     const id = S.plans[i], base = T.PLANS[id].items.map((x, n) => ({ ...x, id: id + n }));
-    const all = [...base, ...T.evening(i, S.plans[i + 1] === 'bluff')].map(x => ({ ...x, day: i, base: mins(x.t) }));
+    const all = [...base, ...T.evening(i, S.plans[i + 1] === 'bluff', id)].map(x => ({ ...x, day: i, base: mins(x.t) }));
     all.sort((a, b) => a.base - b.base);
     const sh = S.shift[i] || [];
     all.forEach((x, n) => { x.late = x.pin ? 0 : sh.reduce((s, e) => { const f = all.findIndex(y => y.id === e.from); return s + (f >= 0 && n >= f ? e.min : 0); }, 0); x.start = x.base + x.late; });
@@ -177,9 +192,10 @@
   const dist = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * Math.cos((a[0] + b[0]) / 2 * r), y = b[0] - a[0]; return Math.hypot(x, y) * 111.2; };
   const kmText = k => k < 1 ? `${Math.round(k * 100) * 10} m` : `${k < 10 ? k.toFixed(1) : Math.round(k)} km`;
   const mapPlaces = () => T.PLANS[S.plans[mapDay]].places.map(id => ({ id, ...T.PLACES[id] }));
+  const helpHere = () => T.PLANS[S.plans[mapDay]].help || ['hden', 'hmtb', 'halb'];
   function placeRows() {
     const row = p => `<li><a class="go" href="${esc(mapsLink(p.id))}" target="_blank" rel="noopener"><span><b>${esc(p.n)}</b>${me ? `<small>${kmText(dist([me.lat, me.lon], p.at))} from you in a straight line</small>` : ''}</span><span class="end">Directions</span></a></li>`;
-    return mapPlaces().map(row).join('') + ['hden', 'hmtb', 'halb'].map(id => row({ id, ...T.PLACES[id] })).join('');
+    return mapPlaces().map(row).join('') + helpHere().map(id => row({ id, ...T.PLACES[id] })).join('');
   }
   function vMap() {
     return `${dayTabs(mapDay, 'mday')}<div class="map"><canvas tabindex="0" role="img" aria-label="Map of ${esc(T.PLANS[S.plans[mapDay]].n)}. The places are listed below."></canvas><div class="zoom"><button class="btn" data-a="zin" aria-label="Zoom in">+</button><button class="btn" data-a="zout" aria-label="Zoom out">−</button></div></div>
@@ -187,7 +203,7 @@
       <section class="block"><h2>Places</h2><p class="quiet">Directions opens ${S.maps === 'apple' ? 'Apple Maps' : 'Google Maps'}. Without signal, that needs the offline maps on your to-do list.</p><ul class="rows" id="places" style="margin-top:8px">${placeRows()}</ul></section>
       <p class="quiet" style="margin-top:14px">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> and Natural Earth.</p>`;
   }
-  function startMap() { map = new TripMap(view.querySelector('canvas'), {}); map.me = me; const ps = mapPlaces(), have = new Set(ps.map(p => p.id)); ps.push(...['den', 'mtb', 'alb', 'koj', 'wil', 'perth'].filter(k => !have.has(k)).map(k => ({ id: k, extra: true, ...T.PLACES[k] })), ...['hden', 'hmtb', 'halb'].map(id => ({ id, ...T.PLACES[id] }))); map.set(T.PLANS[S.plans[mapDay]].route, ps); }
+  function startMap() { map = new TripMap(view.querySelector('canvas'), {}); map.me = me; const ps = mapPlaces(), have = new Set(ps.map(p => p.id)); ps.push(...['den', 'mtb', 'alb', 'koj', 'wil', 'perth'].filter(k => !have.has(k)).map(k => ({ id: k, extra: true, ...T.PLACES[k] })), ...helpHere().map(id => ({ id, ...T.PLACES[id] }))); map.set(T.PLANS[S.plans[mapDay]].route, ps); }
   function stopWatch() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; }
 
   const goFresh = () => { if (S.go.at && nowMs() - S.go.at > 14 * 36e5) S.go = { at: 0, ok: {} }; return S.go.ok; };
@@ -403,5 +419,6 @@
   const c0 = clock(); if (onTrip(c0)) planDay = mapDay = c0.day;
   const h0 = location.hash.slice(1); if (TABS.some(x => x[0] === h0)) tab = h0;
   render();
+  if (news) toast(news);
   document.fonts?.ready.then(() => map?.draw());
 })();

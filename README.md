@@ -13,6 +13,7 @@ Each phone keeps its own ticks, delays, plan changes and notes. Nothing is sent 
 ## Changing it
 
 - `data.js` holds the schedule, backup plans, lists, meals, phone numbers and safety notes.
+- If you change the starting plan or the wording of a starting list item, raise `REV` in `data.js` and add an `UPGRADE` entry, so phones that already have the app move across.
 - After changing any file, change `VERSION` in `sw.js` to anything new. Phones then offer an update the next time they open the app with signal.
 - This repository is public. Keep the house address, booking links, surnames and door codes out of it, and type them into Info on your own phone instead.
 
