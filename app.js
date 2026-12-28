@@ -104,10 +104,10 @@
 
   const offlineLine = () => ({ ready: 'Ready offline', checking: 'Saving for offline use. Keep this open with signal.', off: 'Not saved for offline use yet. Open it again with signal.' }[offline]);
   function installCard() {
-    if (installed()) return offline === 'ready' ? '' : `<p class="warn">${offlineLine()}</p>`;
+    if (installed()) return offline === 'ready' ? '<p class="note"><b>Ready offline.</b> This opens without signal now.</p>' : `<p class="warn">${offlineLine()}</p>`;
     if (INAPP) return `<div class="note"><h2>Open this in your browser first</h2><p>You are inside another app’s browser, which can’t save it for offline use. Open the menu here and choose to open it in ${IOS ? 'Safari' : 'Chrome'}.</p></div>`;
     if (IOS) return `<div class="note"><h2>Put this on your home screen</h2><p>Do this before ticking anything. The home-screen version keeps its own lists.</p><ol><li>Open this link in Safari.</li><li>Tap Share, then Add to Home Screen.</li><li>Open Trip from the home screen while you have signal.</li><li>Wait for Ready offline.</li></ol></div>`;
-    return `<div class="note"><h2>Put this on your home screen</h2><p>It then opens like an app, with or without signal.</p>${installEvt ? '<button class="btn main" data-a="install">Install</button>' : '<ol><li>Open the browser menu.</li><li>Tap Add to home screen or Install.</li></ol>'}</div>`;
+    return `<div class="note"><h2>Put this on your home screen</h2><p>It then opens like an app, with or without signal.</p>${installEvt ? '<button class="btn main" data-a="install">Install</button>' : '<ol><li>Open the browser menu.</li><li>Tap Add to home screen or Install.</li><li>Open Trip from the home screen and wait for Ready offline.</li></ol>'}</div>`;
   }
 
   /* ---------- Views ---------- */
@@ -236,7 +236,8 @@
 
   function render(top) {
     header(); theme(); drawPreview();
-    $('#tabs').innerHTML = `<ul>${TABS.map(([k, n]) => `<li><button data-a="tab" data-k="${k}" data-fk="tab-${k}" ${tab === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${n}</span></button></li>`).join('')}</ul>`;
+    if ($('#tabs').dataset.on !== tab) $('#tabs').innerHTML = `<ul>${TABS.map(([k, n]) => `<li><button data-a="tab" data-k="${k}" data-fk="tab-${k}" ${tab === k ? 'aria-current="page"' : ''}>${ICON[k]}<span>${n}</span></button></li>`).join('')}</ul>`;
+    $('#tabs').dataset.on = tab;
     const fk = document.activeElement?.dataset?.fk;
     if (map) { map.destroy(); map = null; }
     view.innerHTML = { now: vNow, plan: vPlan, lists: vLists, map: vMap, info: vInfo }[tab]();
@@ -359,9 +360,12 @@
   view.addEventListener('toggle', e => { const id = e.target.dataset?.id; if (id) e.target.open ? openInfo.add(id) : openInfo.delete(id); }, true);
 
   /* ---------- Ticking clock ---------- */
-  let last = '';
+  // Don't redraw while a finger is down, or the tap would be lost.
+  let last = '', down = false;
+  addEventListener('pointerdown', () => { down = true; }, true);
+  for (const t of ['pointerup', 'pointercancel', 'blur']) addEventListener(t, () => { setTimeout(() => { down = false; }, 50); }, true);
   function beat() {
-    const c = clock(), k = c.day + ':' + c.min; if (k === last) return; last = k; header();
+    const c = clock(), k = c.day + ':' + c.min; if (k === last || down) return; last = k; header();
     const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     if ((tab === 'now' || tab === 'plan') && !sheet.open && !typing) render();
   }
@@ -381,7 +385,7 @@
         if (s === 'off' && navigator.onLine) { s = 'checking'; reg.active.postMessage('refill'); setTimeout(checkOffline, 4000); }
       }
     } catch { }
-    if (s !== offline) { offline = s; if ((tab === 'now' || tab === 'info') && !sheet.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); }
+    if (s !== offline) { if (down) return setTimeout(checkOffline, 300); offline = s; if ((tab === 'now' || tab === 'info') && !sheet.open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) render(); }
   }
   if ('serviceWorker' in navigator) {
     const had = !!navigator.serviceWorker.controller; let reloading = false;
