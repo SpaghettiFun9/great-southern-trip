@@ -68,7 +68,7 @@
   /* ---------- The day: plan + evening + delays ---------- */
   function dayItems(i) {
     const id = S.plans[i], base = T.PLANS[id].items.map((x, n) => ({ ...x, id: id + n }));
-    const all = [...base, ...T.evening(i, S.plans[i + 1] === 'bluff', id)].map(x => ({ ...x, day: i, base: mins(x.t) }));
+    const all = [...base, ...T.evening(i, S.plans[i + 1], id)].map(x => ({ ...x, day: i, base: mins(x.t) }));
     all.sort((a, b) => a.base - b.base);
     const sh = S.shift[i] || [];
     all.forEach((x, n) => { x.late = x.pin ? 0 : sh.reduce((s, e) => { const f = all.findIndex(y => y.id === e.from); return s + (f >= 0 && n >= f ? e.min : 0); }, 0); x.start = x.base + x.late; });
@@ -91,6 +91,7 @@
     const ck = items.find(x => x.out);
     if (ck && ck.start > 600 && !ck.done) out.push(`Check out is by 10:00 am. You are now set to leave at ${hm(ck.start)}.`);
     const climb = items.find(x => x.climb);
+    if (climb && S.plans[i] === 'sunrise' && climb.start + climb.len > 295 && !climb.done) out.push(`You would reach the top at ${hm(climb.start + climb.len)}, after the first sun at about ${hm(295)}.`);
     if (climb && climb.start > 540 && !climb.done) out.push(`The climb would start at ${hm(climb.start)}, in the hotter part of the day. Check the heat before you set off.`);
     const last = items.filter(x => x.k === 'drive' && !x.done).pop();
     if (last && last.end > T.SUNSET_MIN - 45) out.push(`Driving would finish at ${hm(last.end)}, close to dusk, when kangaroos are out.`);
@@ -229,7 +230,7 @@
       <h3>Hospitals with emergency care</h3><ul class="rows">${T.HOSPITALS.map(([n, t, s]) => num([n, t, s])).join('')}</ul><h3>Other numbers</h3><ul class="rows">${T.NUMBERS.slice(1).map(num).join('')}</ul>`)}
     ${D('stay', 'House and bookings', `<ul class="rows"><li><div class="go"><b>Check in</b><span class="end">Sat 2 Jan, from 3:00 pm</span></div></li><li><div class="go"><b>Check out</b><span class="end">Wed 6 Jan, by 10:00 am</span></div></li><li><div class="go"><b>Booked for</b><span class="end">5 guests, 4 nights</span></div></li></ul>
       <h3>Your private notes</h3><p class="quiet">Saved on this phone only. They are not on the website and nobody else can see them.</p>${T.PRIVATE.map(([k, n, t]) => `<label>${n}${t === 'area' ? `<textarea data-priv="${k}" data-fk="p-${k}">${esc(S.priv[k])}</textarea>` : `<input type="${t}" data-priv="${k}" data-fk="p-${k}" value="${esc(S.priv[k])}" autocomplete="off">`}</label>`).join('')}
-      <h3>Park pass</h3><p>One 5-day pass covers the car for the Stirling Range, Porongurup and The Gap. Print it and leave it on the dashboard. William Bay is free.</p>`)}
+      <h3>Park pass</h3><p>One 5-day pass covers the car for the Stirling Range, Porongurup, Little Beach and The Gap. Bluff Knoll and the Granite Skywalk need no other ticket or booking. Print it and leave it on the dashboard. William Bay is free.</p>`)}
     ${D('bluff', 'Bluff Knoll: go or not', goPanel())}
     ${D('live', 'Live checks', `<p class="quiet">These need signal.</p>${links()}`)}
     ${D('safe', 'Staying safe', T.SAFETY.map(([n, a]) => `<h3>${n}</h3><ul class="bul">${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`).join(''))}
@@ -245,7 +246,7 @@
   function drawPreview() {
     const el = $('#preview'); el.hidden = !pre; if (!pre) { el.innerHTML = ''; return; }
     if (el.firstChild) { el.querySelector('output').textContent = hm(pre.min); return; }
-    el.innerHTML = `<div><div class="line"><span>Trying a trip time. Nothing is saved.</span><button class="btn" data-a="unpreview">Exit</button></div><div class="set"><select aria-label="Day" data-pre="day">${T.DAYS.map((d, i) => `<option value="${i}" ${pre.day === i ? 'selected' : ''}>${d} ${i + 2}</option>`).join('')}</select><input type="range" min="270" max="1290" step="5" value="${pre.min}" aria-label="Time" data-pre="min"><output style="white-space:nowrap;font-weight:800;min-width:76px;text-align:right">${hm(pre.min)}</output></div></div>`;
+    el.innerHTML = `<div><div class="line"><span>Trying a trip time. Nothing is saved.</span><button class="btn" data-a="unpreview">Exit</button></div><div class="set"><select aria-label="Day" data-pre="day">${T.DAYS.map((d, i) => `<option value="${i}" ${pre.day === i ? 'selected' : ''}>${d} ${i + 2}</option>`).join('')}</select><input type="range" min="0" max="1435" step="5" value="${pre.min}" aria-label="Time" data-pre="min"><output style="white-space:nowrap;font-weight:800;min-width:76px;text-align:right">${hm(pre.min)}</output></div></div>`;
   }
 
   function header() {

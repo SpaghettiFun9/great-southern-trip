@@ -13,6 +13,8 @@ window.TRIP = (() => {
   const PLACES = {
     bus: { n: 'Busselton', at: [-33.64489, 115.34617], kind: 'town', q: 'Busselton Jetty WA 6280' },
     mr: { n: 'Margaret River', at: [-33.954, 115.073], kind: 'town' },
+    giant: { n: 'Santi Ikto giant', at: [-32.53758, 115.69047], kind: 'sight', q: 'Calypso Road Carpark, Halls Head WA 6210' },
+    bun: { n: 'Bunbury dolphins', at: [-33.32076, 115.64967], kind: 'sight', q: 'Dolphin Discovery Centre, Bunbury WA 6230' },
     surf: { n: 'Surfers Point', at: [-33.97676, 114.98592], kind: 'sight' },
     pem: { n: 'Pemberton', at: [-34.444, 116.035], kind: 'town' },
     wal: { n: 'Walpole', at: [-34.977, 116.733], kind: 'town' },
@@ -54,6 +56,7 @@ window.TRIP = (() => {
     'Phone coverage is unreliable on the mountain.',
   ];
   const TRAIL_CASTLE = [
+    'No ticket or booking. The park pass covers entry. Without it, entry to Porongurup is $18 per car.',
     'Allow 2 hours.',
     'The last part to the top lookout is a rock scramble and a 6 m ladder. The lower lookout skips both.',
     'Leave big bags in the car. You need both hands for the ladder.',
@@ -74,7 +77,28 @@ window.TRIP = (() => {
 
   const PLANS = {
     southwest: {
-      n: 'Busselton, Margaret River, Denmark', short: 'The long way down', drive: 'About 7 h 30 min driving, 600 km', has: ['Busselton', 'Margaret River'],
+      n: 'Mandurah to Denmark by the coast', short: 'The long way down', drive: 'About 8 h 45 min driving, 630 km', has: ['Mandurah', 'Bunbury', 'Busselton', 'Margaret River'],
+      route: ['V', 'S', 'T'], places: ['perth', 'giant', 'bun', 'bus', 'mr', 'surf', 'pem', 'wal', 'den'], help: ['hbus', 'hmr', 'hpem', 'hden'], dinner: '18:30', night: '20:15',
+      items: [
+        d('06:00', 65, 'drive', 'Drive to Mandurah', { to: 'giant', s: '76 km, to Calypso Road car park', x: ['Check fires and road closures before you leave. If there is a problem on this route, take Albany Highway instead.', 'Leave with a full tank, and lunch at the top of the esky.', 'Keep the esky shut and out of the sun.', 'Keep bathers and towels on top of the bags.'] }),
+        d('07:05', 30, 'see', 'Meet a Giant of Mandurah', { to: 'giant', s: 'Santi Ikto, 7 m tall, above the beach', x: ['Free. The walk is 1.3 km return and takes about 20 minutes, with some short, steep hills.', 'There are toilets and water at the car park.', 'The Giants were only promised until the end of 2026, so check visitmandurah.com the day before.'] }),
+        d('07:35', 85, 'drive', 'Drive to Bunbury', { to: 'bun', s: '99 km, to the Dolphin Discovery Centre', x: ['Swap drivers here.'] }),
+        d('09:00', 40, 'see', 'Wild dolphins at Koombana Bay', { to: 'bun', s: 'Free on the beach, best 8:00 am to noon', x: ['Watch from the beach in front of the Dolphin Discovery Centre. There is no ticket for the beach.', 'They are wild, so they may not turn up.', 'Only go into the water when a volunteer says so, and don’t touch or chase them.', 'There are public toilets.'] }),
+        d('09:40', 50, 'drive', 'Drive to Busselton', { to: 'bus', s: '56 km' }),
+        d('10:30', 50, 'see', 'Busselton foreshore', { to: 'bus', s: 'Swim, or walk part of the jetty', x: ['The beach and foreshore are free.', 'Walking on the jetty costs $5 each. It is 1.8 km long and takes about 25 minutes each way, so there is time for the walk or a swim, not both.'] }),
+        d('11:20', 55, 'drive', 'Drive to Surfers Point', { to: 'surf', s: '58 km through Margaret River' }),
+        d('12:15', 45, 'see', 'Lunch at Surfers Point', { to: 'surf', s: 'Packed lunch with a view of the surf', x: ['Free, with a picnic area and toilets.', 'Watch the surf, don’t swim here. The waves are big and the shore is rocky.', 'To save about 20 minutes, eat in Margaret River town instead.'] }),
+        d('13:00', 110, 'drive', 'Drive to Pemberton', { to: 'pem', s: '148 km. Fill up in Margaret River first.', x: ['Go south to Karridale, then Brockman Highway, Stewart Road and Vasse Highway.', 'Towns are far apart from here to Denmark, and signal comes and goes.'] }),
+        d('14:50', 10, 'home', 'Break in Pemberton', { to: 'pem', s: 'Stretch and swap drivers' }),
+        d('15:00', 95, 'drive', 'Drive to Walpole', { to: 'wal', s: '120 km on South Western Highway' }),
+        d('16:35', 10, 'home', 'Break in Walpole', { to: 'wal', s: 'Swap drivers' }),
+        d('16:45', 55, 'drive', 'Drive to Denmark', { to: 'den', s: '66 km on South Coast Highway' }),
+        d('17:40', 10, 'drive', 'Drive to the house', { to: 'house' }),
+        d('17:50', 35, 'home', 'Check in', { to: 'house', s: 'Open since 3:00 pm', x: ['Empty the esky into the fridge first, then beds.', 'Find the BBQ, hot tub controls, wifi and first aid kit.'] }),
+      ],
+    },
+    southwestquick: {
+      n: 'Busselton and Margaret River only', short: 'Fewer stops', drive: 'About 8 h 10 min driving, 620 km', has: ['Busselton', 'Margaret River'],
       route: ['R', 'S', 'T'], places: ['perth', 'bus', 'mr', 'surf', 'pem', 'wal', 'den'], help: ['hbus', 'hmr', 'hpem', 'hden'], dinner: '18:00',
       items: [
         d('06:30', 165, 'drive', 'Drive to Busselton', { to: 'bus', s: '223 km down Forrest Highway', x: ['Check fires and road closures before you leave. If there is a problem on this route, take Albany Highway instead.', 'Leave with a full tank, and lunch at the top of the esky.', 'Keep the esky shut and out of the sun.', 'Stop once on the way to stretch and swap drivers.', 'Keep bathers and towels on top of the bags.'] }),
@@ -148,8 +172,23 @@ window.TRIP = (() => {
         d('13:15', 60, 'drive', 'Drive back to the house', { to: 'house' }),
       ],
     },
+    sunrise: {
+      n: 'Bluff Knoll sunrise', short: 'At the top by 4:40 am', drive: '4 h 15 min driving, half of it at night', has: ['Bluff Knoll'], go: true,
+      route: ['C', 'D', 'E', 'F'], places: ['den', 'bk', 'bksum'],
+      items: [
+        d('00:00', 15, 'check', 'Last check before you go', { go: true, s: 'Emergency WA, and how the drivers slept', x: ['Both drivers need at least 5 hours of sleep. If not, go back to bed and climb in daylight at 5:30 am.'] }),
+        d('00:15', 130, 'drive', 'Night drive to Bluff Knoll', { to: 'bk', s: '144 km. Take it slowly.', x: ['Kangaroos are out all night. Stay under 80 km/h, use high beam, and brake in a straight line. Don’t swerve.', 'Two people stay awake in the front. Swap drivers about halfway.', 'If the driver feels sleepy, pull over and nap. Missing the sunrise is fine.'] }),
+        d('02:25', 15, 'home', 'Toilets, torches, warm layers', { to: 'bk', s: 'Be on the trail by 2:40 am' }),
+        d('02:40', 120, 'see', 'Climb to the top by torchlight', { climb: true, to: 'bksum', s: '3.4 km up, 2 hours', x: ['A head torch and spare batteries each. There is almost no moon.', 'Stay together, at the pace of the slowest person, and stay on the path. There are drops beside it.', 'Turn around if cloud or rain comes in, or if anyone is struggling.', 'Phone coverage is unreliable on the mountain.'] }),
+        d('04:40', 45, 'see', 'Sunrise on the summit', { to: 'bksum', s: 'First sun about 4:55 to 5:00 am', x: ['Put your jacket, beanie and gloves on as soon as you stop. It is much colder and windier than at the car.', 'Stay well back from the cliff edges, above all before it is light.'] }),
+        d('05:25', 105, 'see', 'Walk back down', { to: 'bk', s: 'Lots of steps, so take your time' }),
+        d('07:10', 60, 'home', 'Breakfast and a nap at the car', { to: 'bk', s: 'Drivers nap first', x: TRAILFOOD }),
+        d('08:10', 130, 'drive', 'Drive back to the house', { to: 'house', s: 'Swap drivers halfway', x: ['This is when everyone will be most tired. Don’t set off until the driver has had a nap, and stop at least once.'] }),
+        d('10:20', 400, 'home', 'Sleep, lunch, swim, hot tub', { to: 'house', s: 'Nothing else planned today' }),
+      ],
+    },
     bluff: {
-      n: 'Bluff Knoll', short: 'The big climb', drive: '4 h 15 min driving', has: ['Bluff Knoll'], go: true,
+      n: 'Bluff Knoll in daylight', short: 'The big climb', drive: '4 h 15 min driving', has: ['Bluff Knoll'], go: true,
       route: ['C', 'D', 'E', 'F'], places: ['den', 'bk', 'bksum'],
       items: [
         d('05:00', 30, 'home', 'Up and out', { s: 'Sunrise is about 5:00 am', x: ['Breakfast goes in the car.', 'Check the fire and park alerts once more before you leave.'] }),
@@ -246,11 +285,11 @@ window.TRIP = (() => {
     },
   };
 
-  const START = ['southwest', 'madfish', 'bluff', 'albany', 'skywalk'];
+  const START = ['southwest', 'madfish', 'sunrise', 'albany', 'skywalk'];
 
   // Raise REV when START or the starting lists change after phones already have a copy.
   // Phones that still have the old starting plan or wording move to the new one. Anything people changed themselves is left alone.
-  const REV = 3;
+  const REV = 4;
   const UPGRADE = {
     2: {
       plans: [[0, 'direct', 'southwest']],
@@ -273,13 +312,37 @@ window.TRIP = (() => {
       add: ['before0-8'],
       note: 'The grocery stop is off Saturday’s plan',
     },
+    4: {
+      plans: [[2, 'bluff', 'sunrise']],
+      clear: [0, 2],
+      items: {
+        'before0-3': 'Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 5:15 pm',
+        'packing0-9': 'Warm layer',
+        'packing0-18': 'Head torch',
+      },
+      add: ['before0-9', 'packing0-19'],
+      say: 'More stops on Saturday, and a sunrise climb on Monday',
+      note: 'More stops on Saturday',
+    },
   };
 
   // Evenings are added by date, because the Bluff Knoll check follows whichever day the climb is on.
-  const evening = (day, tomorrowIsBluff, plan) => {
+  const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  const evening = (day, next, plan) => {
     if (day === 4) return [];
     const meal = { meal: day, list: 'meals' };
-    if (tomorrowIsBluff) return [
+    if (next === 'sunrise') {
+      // Fit an early dinner and a long sleep in after whatever the day held.
+      const z = PLANS[plan].items[PLANS[plan].items.length - 1], end = +z.t.slice(0, 2) * 60 + +z.t.slice(3) + z.len, decide = Math.max(990, end + 100);
+      return [
+        d(hhmm(Math.max(870, end)), 25, 'home', 'Pack for the sunrise climb', { id: 'packclimb', s: 'Do it before dinner, then sleep', x: ['Head torch and spare batteries each.', 'Warm jacket, beanie, gloves and rain jacket.', 'At least 3 L of water each, breakfast and snacks.', 'First aid kit, and the park pass on the dashboard.', 'Download the trail map for offline use.'] }),
+        d(hhmm(decide - 75), 75, 'home', 'Cook and eat dinner early', { id: 'dinner', ...meal }),
+        d(hhmm(decide), 30, 'check', 'Decide on the sunrise climb', { id: 'gocheck', pin: true, go: true, s: 'Fire danger, warnings, park alerts, forecast' }),
+        d(hhmm(decide + 30), 1390 - decide, 'home', 'Sleep', { id: 'bed', pin: true, s: 'Alarms for 11:40 pm', x: ['It is still light outside, so close the blinds and use eye masks and earplugs.', 'The drivers come first: they need at least 5 hours. If that isn’t happening, climb in daylight instead.'] }),
+        d('23:40', 20, 'home', 'Wake up, coffee, get dressed', { id: 'wake', pin: true, s: 'Leave at 12:15 am' }),
+      ];
+    }
+    if (next === 'bluff') return [
       d(day === 0 ? '18:15' : '16:45', 75, 'home', 'Cook and eat dinner early', { id: 'dinner', ...meal }),
       d(day === 0 ? '19:30' : '18:00', 30, 'check', 'Decide on Bluff Knoll', { id: 'gocheck', pin: true, go: true, s: 'Park alerts, fire danger, warnings, forecast' }),
       d(day === 0 ? '20:00' : '18:30', 30, 'home', 'Pack for the climb', { id: 'packclimb', s: 'Breakfast and lunch, 3 L of water each', x: TRAIL_BLUFF.slice(1, 2) }),
@@ -293,21 +356,24 @@ window.TRIP = (() => {
 
   // Things that go wrong, and what to do about them.
   // fn takes the current five plans and returns new ones.
-  const swap = (p, id, to) => { const i = p.indexOf(id); if (i >= 0) p[i] = to; return i; };
+  const CLIMB = ['sunrise', 'bluff'];
   const BACKUPS = [
-    { id: 'albanyhwy', has: ['southwest'], q: 'Fire warning, road closed or a late start', a: 'Take Albany Highway straight to Denmark instead. About 2 h 30 min less driving, leaving at 8:30 am.', w: 'Decide before you leave Perth.', fn: p => { p[0] = 'direct'; } },
+    { id: 'fewer', has: ['southwest'], q: 'That is too many stops', a: 'Skip Mandurah and Bunbury. Leave at 6:30 am and arrive about 5:10 pm.', fn: p => { p[0] = 'southwestquick'; } },
+    { id: 'albanyhwy', has: ['southwest', 'southwestquick'], q: 'Fire warning, road closed or a late start', a: 'Take Albany Highway straight to Denmark instead. At least 3 h less driving, leaving at 8:30 am.', w: 'Decide before you leave Perth.', fn: p => { p[0] = 'direct'; } },
     { id: 'roadclosed', has: ['direct'], q: 'The Denmark–Mount Barker Road is closed', a: 'Go through Albany instead. About 30 min longer.', fn: p => { p[0] = 'viaalb'; } },
     { id: 'lesswalk', has: ['madfish'], q: 'We want less walking', a: 'Drive to Madfish Bay instead of walking there.', fn: (p, i) => { p[i] = 'madfishdrive'; } },
     { id: 'wet', day: 1, has: ['madfish', 'madfishdrive'], q: 'It is wet or windy', a: 'Do The Gap today and move the William Bay beaches to Tuesday.', fn: p => { p[1] = 'gap'; let i = p.findIndex((v, n) => n > 1 && (v === 'albany' || v === 'middleton')); if (i > 0) p[i] = 'madfish'; } },
-    { id: 'swapbk', has: ['bluff'], day: 2, q: 'Tomorrow looks better for the climb', a: 'Swap Monday and Tuesday.', w: 'Not for an extreme fire danger day. Pick the beach day then.', fn: p => { const t = p[3]; p[3] = 'bluff'; p[2] = t; } },
-    { id: 'toohot', has: ['bluff'], day: 2, q: 'It is too hot, or fire danger is extreme', a: 'Beach day today, climb on Tuesday if it clears.', fn: p => { p[2] = 'beach'; p[3] = 'bluff'; } },
-    { id: 'bkclosed', has: ['bluff'], q: 'Only Bluff Knoll is closed', a: 'Climb the Granite Skywalk instead and drive straight home on Wednesday.', fn: (p, i) => { p[i] = p.includes('skywalkday') ? 'beach' : 'skywalkday'; p[4] = 'home'; } },
-    { id: 'nobluff', has: ['bluff'], day: 3, q: 'The climb is off for good', a: 'Do whichever coast day you haven’t had yet, or a quiet beach day.', fn: (p, i) => {
+    { id: 'daylight', has: ['sunrise'], q: 'We are too tired, or the top will be in cloud', a: 'Climb in daylight instead. Leave at 5:30 am, back by 2:30 pm.', fn: (p, i) => { p[i] = 'bluff'; } },
+    { id: 'tosunrise', has: ['bluff'], q: 'We want to be on top for sunrise', a: 'Leave at 12:15 am. Everyone needs to be asleep by about 5:00 pm the day before.', fn: (p, i) => { p[i] = 'sunrise'; } },
+    { id: 'swapbk', has: CLIMB, day: 2, q: 'Tomorrow looks better for the climb', a: 'Swap Monday and Tuesday.', w: 'Not for an extreme fire danger day. Pick the beach day then.', fn: p => { [p[2], p[3]] = [p[3], p[2]]; } },
+    { id: 'toohot', has: CLIMB, day: 2, q: 'It is too hot, or fire danger is extreme', a: 'Beach day today, climb on Tuesday if it clears.', fn: p => { p[3] = p[2]; p[2] = 'beach'; } },
+    { id: 'bkclosed', has: CLIMB, q: 'Only Bluff Knoll is closed', a: 'Climb the Granite Skywalk instead and drive straight home on Wednesday.', fn: (p, i) => { p[i] = p.includes('skywalkday') ? 'beach' : 'skywalkday'; p[4] = 'home'; } },
+    { id: 'nobluff', has: CLIMB, day: 3, q: 'The climb is off for good', a: 'Do whichever coast day you haven’t had yet, or a quiet beach day.', fn: (p, i) => {
       const rest = p.filter((v, n) => n !== i), none = (...a) => !rest.some(v => a.includes(v));
       p[i] = none('albany', 'middleton', 'gap') ? 'albany' : none('madfish', 'madfishdrive') ? 'madfish' : 'beach';
     } },
     { id: 'littlefull', has: ['albany'], q: 'Little Beach is full or rough', a: 'Swim at Middleton Beach, then carry on to The Gap.', fn: (p, i) => { p[i] = 'middleton'; } },
-    { id: 'latebluff', has: ['albany', 'middleton'], day: 3, q: 'We missed Bluff Knoll on Monday', a: 'Climb it today and leave out the Albany coast.', fn: p => { if (p[2] === 'bluff') p[2] = 'beach'; p[3] = 'bluff'; } },
+    { id: 'latebluff', has: ['albany', 'middleton'], day: 3, q: 'We missed Bluff Knoll on Monday', a: 'Climb it today and leave out the Albany coast.', fn: p => { if (CLIMB.includes(p[2])) p[2] = 'beach'; p[3] = 'bluff'; } },
     { id: 'straighthome', has: ['skywalk'], q: 'Tired legs, rain or a closed trail', a: 'Early swim, check out by 10:00 am, drive straight home.', fn: p => { p[4] = 'home'; } },
   ];
 
@@ -316,7 +382,7 @@ window.TRIP = (() => {
     ['fire', 'Fire danger for Stirling North is Moderate or High', 'Not Extreme or Catastrophic'],
     ['warn', 'No bushfire warning near the park or the drive', 'Emergency WA'],
     ['temp', 'Below about 32°C with light wind', 'Our own limit'],
-    ['storm', 'No storms forecast', 'BOM forecast for Bluff Knoll'],
+    ['storm', 'No storms, and little cloud forecast at the top', 'BOM forecast. Cloud hides the sunrise.'],
   ];
 
   const NUMBERS = [
@@ -347,7 +413,7 @@ window.TRIP = (() => {
     ['Beach patrols', 'https://beachsafe.org.au/', 'Flags and conditions'],
   ];
   const SAFETY = [
-    ['Driving', ['Stop at least every 2 hours and share the driving if the insurance allows it.', 'Kangaroos are out at dawn, dusk and night. Brake in a straight line, don’t swerve.', 'Fuel up in the bigger towns: Busselton, Margaret River, Denmark, Mount Barker, Albany, Kojonup, Williams.']],
+    ['Driving', ['Stop at least every 2 hours and share the driving if the insurance allows it.', 'Kangaroos are out at dawn, dusk and night. Brake in a straight line, don’t swerve.', 'The night drive to Bluff Knoll is the riskiest one. Stay under 80 km/h, keep two people awake in the front, and swap halfway.', 'Fuel up in the bigger towns: Busselton, Margaret River, Denmark, Mount Barker, Albany, Kojonup, Williams.']],
     ['Swimming', [FLAGS, LITTLE, 'Caught in a rip: float, raise an arm, and let it carry you until you can swim across it.']],
     ['Rocks and cliffs', [COAST]],
     ['Fire', ['Check for a total fire ban before lighting anything, including a BBQ.', 'Stay out of the bush on extreme fire danger days.', 'If a warning names where you are, leave early on the road that heads away from the fire.']],
@@ -361,12 +427,13 @@ window.TRIP = (() => {
           L('Open this app from your home screen until it says Ready offline'),
           L('Download offline maps: Busselton, Margaret River, Pemberton, Walpole, Denmark, Mount Barker, Porongurup, Stirling Range, Albany'),
           L('Buy and print the 5-day park pass for 2 to 6 January', 'Skip if the car has a WA pass'),
-          L('Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 5:15 pm'),
+          L('Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 6:00 pm'),
           L('Check allergies and what people don’t eat'),
           L('Check who else is insured to drive the car'),
           L('Save the house address and host’s number in Info'),
           L('Install the Emergency Plus app'),
           L('Buy all the groceries', 'Use the Shopping list'),
+          L('Tell someone at home when you’ll climb Bluff Knoll and when to expect a message'),
         ]],
         ['The car', [
           L('Tyres, including the spare'),
@@ -388,8 +455,8 @@ window.TRIP = (() => {
       n: 'Packing', sections: [
         ['Your bag', [
           L('Licence or ID, bank card'), L('Phone and charger'), L('Medicines'), L('Bathers', '2'), L('Towel for the beach'), L('Hat'), L('Sunglasses'),
-          L('Closed shoes with grip'), L('Sandals or thongs'), L('Warm layer'), L('Rain jacket'), L('Clothes for 5 days'), L('Hiking socks', '2 pairs'), L('Sleepwear'), L('Toiletries'),
-          L('Day pack for the climb'), L('Water bottles', '3 L in total'), L('Lunch container'), L('Head torch'),
+          L('Closed shoes with grip'), L('Sandals or thongs'), L('Warm jacket, beanie and gloves'), L('Rain jacket'), L('Clothes for 5 days'), L('Hiking socks', '2 pairs'), L('Sleepwear'), L('Toiletries'),
+          L('Day pack for the climb'), L('Water bottles', '3 L in total'), L('Lunch container'), L('Head torch and spare batteries'), L('Eye mask and earplugs', 'For the 5:00 pm bedtime'),
         ]],
         ['Shared gear', [
           L('First aid kit'), L('Esky'), L('Ice bricks'), L('Sunscreen, SPF 50+'), L('Insect repellent'), L('Car charger and phone mount'), L('Power bank'),
