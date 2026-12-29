@@ -33,8 +33,14 @@
       for (const [day, a, b] of u.plans || []) if (s.plans[day] === a) { s.plans[day] = b; delete s.shift[day]; news = u.say || ''; }
       for (const id in u.items || {}) for (const k in now) for (const sec of now[k]) {
         const fresh = sec.items.find(x => x.id === id), mine = fresh && (s.lists[k] || []).flatMap(x => x.items).find(x => x.id === id);
-        if (mine && mine.n === u.items[id]) Object.assign(mine, { n: fresh.n, done: false });
+        if (mine && mine.n === u.items[id]) Object.assign(mine, { n: fresh.n, done: (u.keep || []).includes(id) && mine.done });
       }
+      for (const id of u.add || []) for (const k in now) now[k].forEach((sec, n) => {
+        const fresh = sec.items.find(x => x.id === id), to = s.lists[k]?.[n];
+        if (fresh && to && !to.items.some(x => x.id === id)) to.items.push(fresh);
+      });
+      for (const day of u.clear || []) { delete s.done[day]; delete s.shift[day]; }
+      if (!news && u.note) news = u.note;
     }
     s.rev = T.REV;
   }
@@ -276,7 +282,7 @@
     const x = dayItems(day).find(y => y.id === id); if (!x) return sheet.close(); sheetItem = [day, id];
     const m = x.meal !== undefined ? T.MEALS[x.meal].rows.findIndex(r => r[0] === 'Dinner') : -1, own = m >= 0 && (S.meals[x.meal] || {})[m];
     openSheet(x.n, `${x.s ? `<p>${esc(x.s)}</p>` : ''}${m >= 0 ? `<p><b>${esc(own || T.MEALS[x.meal].rows[m][1])}</b></p>${!own ? `<p class="quiet">${esc(T.MEALS[x.meal].rows[m][2])}</p>` : ''}` : ''}${x.x ? `<ul class="bul">${x.x.map(y => `<li>${esc(y)}</li>`).join('')}</ul>` : ''}${x.go ? `<div style="margin-top:12px">${goPanel()}</div><h3 style="margin-top:18px">Where to look</h3>${links()}` : ''}
-      <div class="acts"><button class="btn main" data-a="toggle" data-day="${day}" data-id="${id}" data-close="1">${x.done ? 'Not done yet' : 'Done'}</button>${x.to ? dirBtn(x.to) : ''}${x.list ? `<button class="btn" data-a="list" data-k="${x.list}">${x.list === 'food' ? 'Open the shopping list' : 'Open the meal plan'}</button>` : ''}</div>`, `${T.DAYS[day]}, ${hm(x.start)} to ${hm(x.end)}`);
+      <div class="acts"><button class="btn main" data-a="toggle" data-day="${day}" data-id="${id}" data-close="1">${x.done ? 'Not done yet' : 'Done'}</button>${x.to ? dirBtn(x.to) : ''}${x.list ? `<button class="btn" data-a="list" data-k="${x.list}">Open the meal plan</button>` : ''}</div>`, `${T.DAYS[day]}, ${hm(x.start)} to ${hm(x.end)}`);
   }
   function changeSheet(i) {
     const o = options(i), cur = missing(S.plans);
