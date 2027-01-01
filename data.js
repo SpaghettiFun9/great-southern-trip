@@ -117,7 +117,7 @@ window.TRIP = (() => {
       route: ['V', 'W', 'T2', 'T3'], places: ['perth', 'bun', 'bus', 'mrpark', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hmr', 'hpem', 'hden'], dinner: '19:20', night: '20:50',
       slow: ['skipmr', 'Skipping Margaret River saves about an hour. It is under Change today’s plan.'],
       items: [...toBusselton,
-        d('13:10', 50, 'drive', 'Drive to Margaret River', { to: 'mrpark', s: '50 km on Bussell Highway', x: ['There are roadworks just before Margaret River.'] }),
+        d('13:10', 50, 'drive', 'Drive to Margaret River', { to: 'mrpark', s: '50 km. Past 1:30 pm? Skip it and drive straight on.', x: ['If you leave Busselton after 1:30 pm, skip Margaret River so you arrive before dusk. Tap Change today’s plan, then We are running late.', 'There are roadworks just before Margaret River.'] }),
         d('14:00', 20, 'see', 'Margaret River at Rotary Park', { to: 'mrpark', s: 'Shade, toilets and a short river walk', x: ['A footbridge crosses the river to the Old Settlement.', 'Fill up in town before you go on. Towns are far apart from here to Denmark.'] }),
         d('14:20', 100, 'drive', 'Drive to Pemberton', { to: 'pem', s: '134 km. Swap drivers first.', x: ['Take Bussell Highway south, then Brockman Highway, Stewart Road and Vasse Highway.', 'There are roadworks on Brockman Highway.', 'Signal comes and goes from here to Denmark.'] }),
         ...toDenmark('16:00', '16:10', '17:40', '17:50'),
@@ -461,7 +461,7 @@ window.TRIP = (() => {
 
   // Things that go wrong, and what to do about them.
   // fn takes the current five plans and changes them.
-  // by: minutes after midnight on that day when it is too late to switch. until: too late once this item is under way.
+  // by: minutes after midnight on that day when it is too late to switch. until: too late an hour after this item was due to start, or once it is ticked.
   const CLIMB = ['sunrise', 'bluff'];
   const COASTDAY = ['albany', 'middleton', 'littlebeach'];
   const BACKUPS = [

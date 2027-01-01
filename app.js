@@ -109,7 +109,7 @@
   function tooLate(b, i, c) {
     if (c.day !== i) return c.day > i;
     const x = b.until && dayItems(i).find(y => y.n === b.until);
-    return (b.by !== undefined && c.min > b.by) || !!(x && (x.done || c.min > x.start + 10));
+    return (b.by !== undefined && c.min > b.by) || !!(x && (x.done || c.min > x.start + 60));
   }
   function options(i) {
     const c = clock(); return T.BACKUPS.filter(b => !tooLate(b, i, c) && (b.day === undefined || b.day === i) && (!b.has || b.has.includes(S.plans[i]))).map(b => { const p = S.plans.slice(); b.fn(p, i); return { b, p }; }).filter(o => !sameNow(o.p));
