@@ -1,6 +1,6 @@
 // Saves the whole site on the phone so it opens with no signal.
 // Change VERSION whenever any file below changes, or phones keep the old copy.
-const VERSION = '38b44598dd';
+const VERSION = 'f9acc2fe25';
 const CACHE = 'gsrt-' + VERSION;
 const FILES = [
   "index.html",

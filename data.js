@@ -76,7 +76,7 @@ window.TRIP = (() => {
     d(a, 10, 'home', 'Break in Pemberton', { to: 'pem', s: 'Stretch and swap drivers' }),
     d(b, 90, 'drive', 'Drive to Walpole', { to: 'wal', s: '120 km on South Western Highway' }),
     d(c, 10, 'home', 'Break in Walpole', { to: 'wal', s: 'Swap drivers' }),
-    d(e, 55, 'drive', 'Drive to the house', { to: 'house', s: '66 km on South Coast Highway', x: ['Kangaroos come out before sunset, which is 7:28 pm. Slow down and keep watching the edges of the road.'] }),
+    d(e, 60, 'drive', 'Drive to the house', { to: 'house', s: 'About 70 km on South Coast Highway', x: ['Kangaroos come out before sunset, which is 7:28 pm. Slow down and keep watching the edges of the road.'] }),
   ];
   const checkin = (t, len = 35) => d(t, len, 'home', 'Check in', { to: 'house', s: 'Open since 3:00 pm', x: ['Empty the esky into the fridge first, then beds.', 'Find the BBQ, hot tub controls, wifi and first aid kit.'] });
   const toBusselton = [
@@ -113,20 +113,20 @@ window.TRIP = (() => {
 
   const PLANS = {
     southwest: {
-      n: 'Perth to Denmark by the coast', short: 'Dolphins, Busselton, Margaret River', drive: 'About 7 h 45 min driving, 600 km', has: ['Bunbury', 'Busselton', 'Margaret River'],
-      route: ['V', 'W', 'T2', 'T3'], places: ['perth', 'bun', 'bus', 'mrpark', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hmr', 'hpem', 'hden'], dinner: '19:20', night: '20:50',
+      n: 'Perth to Denmark by the coast', short: 'Dolphins, Busselton, Margaret River', drive: 'About 7 h 50 min driving, 600 km', has: ['Bunbury', 'Busselton', 'Margaret River'],
+      route: ['V', 'W', 'T2', 'T3'], places: ['perth', 'bun', 'bus', 'mrpark', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hmr', 'hpem', 'hden'], dinner: '19:25', night: '20:55',
       slow: ['skipmr', 'Skipping Margaret River saves about an hour. It is under Change today’s plan.'],
       items: [...toBusselton,
         d('13:10', 50, 'drive', 'Drive to Margaret River', { to: 'mrpark', s: '50 km. Past 1:30 pm? Skip it and drive straight on.', x: ['If you leave Busselton after 1:30 pm, skip Margaret River so you arrive before dusk. Tap Change today’s plan, then We are running late.', 'There are roadworks just before Margaret River.'] }),
         d('14:00', 20, 'see', 'Margaret River at Rotary Park', { to: 'mrpark', s: 'Shade, toilets and a short river walk', x: ['A footbridge crosses the river to the Old Settlement.', 'Fill up in town before you go on. Towns are far apart from here to Denmark.'] }),
         d('14:20', 100, 'drive', 'Drive to Pemberton', { to: 'pem', s: '134 km. Swap drivers first.', x: ['Take Bussell Highway south, then Brockman Highway, Stewart Road and Vasse Highway.', 'There are roadworks on Brockman Highway.', 'Signal comes and goes from here to Denmark.'] }),
         ...toDenmark('16:00', '16:10', '17:40', '17:50'),
-        checkin('18:45'),
+        checkin('18:50'),
       ],
     },
     southwestquick: {
-      n: 'Busselton and Surfers Point', short: 'Surf views instead of dolphins', drive: 'About 7 h 50 min driving, 610 km', has: ['Busselton', 'Margaret River'],
-      route: ['R', 'S', 'T1', 'T2', 'T3'], places: ['perth', 'bus', 'surf', 'mr', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hmr', 'hpem', 'hden'], dinner: '19:05', night: '20:35',
+      n: 'Busselton and Surfers Point', short: 'Surf views instead of dolphins', drive: 'About 7 h 55 min driving, 620 km', has: ['Busselton', 'Margaret River'],
+      route: ['R', 'S', 'T1', 'T2', 'T3'], places: ['perth', 'bus', 'surf', 'mr', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hmr', 'hpem', 'hden'], dinner: '19:10', night: '20:40',
       items: [
         pickup,
         d('09:00', 155, 'drive', 'Drive to Busselton', { to: 'bus', s: '224 km down Forrest Highway', x: [CHECKS, ESKY, 'Stop once on the way to stretch and swap drivers.'] }),
@@ -135,16 +135,16 @@ window.TRIP = (() => {
         d('13:25', 30, 'see', 'Surfers Point', { to: 'surf', s: 'Watch the surf and the surfers', x: ['Free, with a picnic area and toilets.', 'Don’t swim here. The waves are big and the shore is rocky.'] }),
         d('13:55', 110, 'drive', 'Drive to Pemberton', { to: 'pem', s: '143 km. Fill up in Margaret River first.', x: ['Take Bussell Highway south, then Brockman Highway, Stewart Road and Vasse Highway.', 'There are roadworks on Brockman Highway.', 'Towns are far apart from here to Denmark, and signal comes and goes.'] }),
         ...toDenmark('15:45', '15:55', '17:25', '17:35'),
-        checkin('18:30'),
+        checkin('18:35'),
       ],
     },
     southwestlate: {
-      n: 'Bunbury and Busselton only', short: 'Straight on from Busselton', drive: 'About 7 h driving, 560 km', has: ['Bunbury', 'Busselton'],
-      route: ['V', 'X', 'T3'], places: ['perth', 'bun', 'bus', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hpem', 'hden'], dinner: '18:15',
+      n: 'Bunbury and Busselton only', short: 'Straight on from Busselton', drive: 'About 7 h 5 min driving, 560 km', has: ['Bunbury', 'Busselton'],
+      route: ['V', 'X', 'T3'], places: ['perth', 'bun', 'bus', 'pem', 'wal', 'den'], help: ['hbun', 'hbus', 'hpem', 'hden'], dinner: '18:20', night: '19:50',
       items: [...toBusselton,
         d('13:10', 105, 'drive', 'Drive to Pemberton', { to: 'pem', s: '145 km. Fill up in Busselton first.', x: ['Take Sues Road, Stewart Road and Vasse Highway.', 'Towns are far apart from here to Denmark, and signal comes and goes.'] }),
         ...toDenmark('14:55', '15:05', '16:35', '16:45'),
-        checkin('17:40'),
+        checkin('17:45'),
       ],
     },
     direct: {
@@ -385,7 +385,7 @@ window.TRIP = (() => {
 
   // Raise REV when START or the starting lists change after phones already have a copy.
   // Phones that still have the old starting plan or wording move to the new one. Anything people changed themselves is left alone.
-  const REV = 5;
+  const REV = 6;
   const UPGRADE = {
     2: {
       plans: [[0, 'direct', 'southwest']],
@@ -428,6 +428,11 @@ window.TRIP = (() => {
       say: 'New times: pickups at 8:00 am on Saturday, and home from 11:00 to 1:00 on Tuesday',
       note: 'New times: pickups at 8:00 am on Saturday, and home from 11:00 to 1:00 on Tuesday',
     },
+    6: {
+      items: { 'before0-3': 'Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 6:45 pm' },
+      keep: ['before0-3'],
+      note: 'Check-in on Saturday is now about 6:50 pm',
+    },
   };
 
   // Evenings are added by date, because the Bluff Knoll check follows whichever day the climb is on.
@@ -466,7 +471,7 @@ window.TRIP = (() => {
   const COASTDAY = ['albany', 'middleton', 'littlebeach'];
   const BACKUPS = [
     { id: 'skipmr', has: ['southwest'], until: 'Drive to Margaret River', q: 'We are running late', a: 'Skip Margaret River and drive straight on from Busselton. Saves about an hour.', fn: p => { p[0] = 'southwestlate'; } },
-    { id: 'fewer', has: ['southwest'], until: 'Wild dolphins at Koombana Bay', q: 'We would rather see the surf than dolphins', a: 'Skip Bunbury and stop at Surfers Point, on the coast at Margaret River. Arrive about 6:30 pm.', fn: p => { p[0] = 'southwestquick'; } },
+    { id: 'fewer', has: ['southwest'], until: 'Wild dolphins at Koombana Bay', q: 'We would rather see the surf than dolphins', a: 'Skip Bunbury and stop at Surfers Point, on the coast at Margaret River. Arrive about 6:35 pm.', fn: p => { p[0] = 'southwestquick'; } },
     { id: 'albanyhwy', has: ['southwest', 'southwestquick', 'southwestlate'], by: 600, q: 'Fire warning, road closed or a late start', a: 'Take Albany Highway straight to Denmark instead. Arrive about 3:40 pm, with time for a swim.', w: 'Decide before you leave Perth. Extreme fire danger is forecast in the hills east of Perth on Saturday, so check Emergency WA first.', fn: p => { p[0] = 'direct'; } },
     { id: 'roadclosed', has: ['direct'], q: 'The Denmark–Mount Barker Road is closed', a: 'Go through Albany instead. About 30 min longer.', fn: p => { p[0] = 'viaalb'; } },
     { id: 'morewalk', has: ['madfishdrive'], by: 540, q: 'We want to walk to Madfish Bay', a: 'Park at Elephant Rocks and walk 2.5 km each way along the coast.', w: 'Not in strong heat or when fire danger is extreme. There is little shade.', fn: (p, i) => { p[i] = 'madfish'; } },
@@ -540,7 +545,7 @@ window.TRIP = (() => {
           L('Open this app from your home screen until it says Ready offline'),
           L('Download offline maps: Busselton, Margaret River, Pemberton, Walpole, Denmark, Mount Barker, Porongurup, Stirling Range, Albany'),
           L('Buy and print the 5-day park pass for 2 to 6 January', 'Skip if the car has a WA pass'),
-          L('Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 6:45 pm'),
+          L('Ask the host about pans, BBQ, hot tub and tap water, and say you’ll arrive about 6:50 pm'),
           L('Check allergies and what people don’t eat'),
           L('Check who else is insured to drive the car'),
           L('Save the house address and host’s number in Info'),
