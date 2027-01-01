@@ -61,7 +61,7 @@ window.TripMap = class {
     x.strokeStyle = '#fff'; x.lineWidth = 1.5; x.setLineDash([7, 7]); this.route.forEach(k => { this.road(MAPDATA.roads[k]); x.stroke(); }); x.setLineDash([]);
     const col = { town: v('--ink'), sight: v('--brown'), stop: v('--blue'), help: v('--blue') }, boxes = [];
     const ps = this.places.filter(p => p.at).map(p => ({ ...p, xy: this.p(p.at[1], p.at[0]) })).filter(p => p.xy[0] > -40 && p.xy[1] > -20 && p.xy[0] < this.w + 40 && p.xy[1] < this.h + 20)
-      .filter((p, i, a) => p.kind !== 'help' || !a.some(q => q.kind === 'town' && Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) < 22));
+      .filter((p, i, a) => p.kind !== 'help' || !a.some(q => q.kind !== 'help' && Math.hypot(q.xy[0] - p.xy[0], q.xy[1] - p.xy[1]) < 22));
     ps.forEach(p => { const [a, b] = p.xy; boxes.push([a - 8, b - 8, a + 8, b + 8]); });
     ps.forEach(p => {
       const [a, b] = p.xy; x.lineWidth = 2; x.strokeStyle = v('--ground'); x.fillStyle = col[p.kind]; x.beginPath();

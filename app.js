@@ -66,12 +66,13 @@
   const dayName = i => `${T.DAYS_LONG[i]} ${i + 2} January`;
 
   /* ---------- The day: plan + evening + delays ---------- */
+  const planOn = (i, id = S.plans[i]) => T.planOn(i, id);
   function dayItems(i) {
-    const id = S.plans[i], base = T.PLANS[id].items.map((x, n) => ({ ...x, id: id + n }));
+    const id = S.plans[i], base = planOn(i).items.map((x, n) => ({ ...x, id: id + n }));
     const all = [...base, ...T.evening(i, S.plans[i + 1], id)].map(x => ({ ...x, day: i, base: mins(x.t) }));
     all.sort((a, b) => a.base - b.base);
     const sh = S.shift[i] || [];
-    all.forEach((x, n) => { x.late = x.pin ? 0 : sh.reduce((s, e) => { const f = all.findIndex(y => y.id === e.from); return s + (f >= 0 && n >= f ? e.min : 0); }, 0); x.start = x.base + x.late; });
+    all.forEach((x, n) => { x.late = x.pin ? 0 : sh.reduce((s, e) => { const f = all.findIndex(y => y.id === e.from); return s + (f >= 0 && n >= f && !all.slice(f, n).some(z => z.hold) ? e.min : 0); }, 0); x.start = x.base + x.late; });
     all.forEach((x, n) => { const y = all.slice(n + 1).find(z => !z.pin); x.end = x.start + x.len + (y ? Math.max(0, y.late - x.late) : 0); x.done = !!(S.done[i] || {})[x.id]; });
     return all.sort((a, b) => a.start - b.start || a.base - b.base);
   }
@@ -93,8 +94,10 @@
     const climb = items.find(x => x.climb);
     if (climb && S.plans[i] === 'sunrise' && climb.start + climb.len > 295 && !climb.done) out.push(`You would reach the top at ${hm(climb.start + climb.len)}, after the first sun at about ${hm(295)}.`);
     if (climb && climb.start > 540 && !climb.done) out.push(`The climb would start at ${hm(climb.start)}, in the hotter part of the day. Check the heat before you set off.`);
-    const last = items.filter(x => x.k === 'drive' && !x.done).pop();
-    if (last && last.end > T.SUNSET_MIN - 45) out.push(`Driving would finish at ${hm(last.end)}, close to dusk, when kangaroos are out.`);
+    const hold = items.find(x => x.hold), before = hold && items.filter(x => !x.pin && x.base < hold.base && !x.done).pop();
+    if (before && before.start + before.len > hold.start) out.push(`You would get back to the house at ${hm(before.start + before.len)}, after ${hm(hold.start)}.`);
+    const last = items.filter(x => x.k === 'drive' && !x.done).pop(), slow = planOn(i).slow;
+    if (last && last.end > T.SUNSET_MIN - 45) out.push(`Driving would finish at ${hm(last.end)}, close to dusk, when kangaroos are out.${slow && options(i).some(o => o.b.id === slow[0]) ? ' ' + slow[1] : ''}`);
     return out;
   }
 
@@ -103,8 +106,13 @@
   const missing = plans => { const h = allSights(plans); return [...allSights(T.START)].filter(x => !h.has(x)); };
   const sameNow = a => a.every((p, i) => p === S.plans[i]);
 
+  function tooLate(b, i, c) {
+    if (c.day !== i) return c.day > i;
+    const x = b.until && dayItems(i).find(y => y.n === b.until);
+    return (b.by !== undefined && c.min > b.by) || !!(x && (x.done || c.min > x.start + 10));
+  }
   function options(i) {
-    return T.BACKUPS.filter(b => (b.day === undefined || b.day === i) && (!b.has || b.has.includes(S.plans[i]))).map(b => { const p = S.plans.slice(); b.fn(p, i); return { b, p }; }).filter(o => !sameNow(o.p));
+    const c = clock(); return T.BACKUPS.filter(b => !tooLate(b, i, c) && (b.day === undefined || b.day === i) && (!b.has || b.has.includes(S.plans[i]))).map(b => { const p = S.plans.slice(); b.fn(p, i); return { b, p }; }).filter(o => !sameNow(o.p));
   }
 
   /* ---------- Links ---------- */
@@ -144,8 +152,8 @@
     const c = clock();
     if (c.day < 0) {
       const items = dayItems(0), left = c.left / 6e4 + items[0].start;
-      return `<div class="stack"><section class="sign" data-k="drive"><div><p class="when"><span>Leave Perth in</span></p><h1>${dur(left > 1440 ? left - left % 60 : left)}</h1><p class="sub">${dayName(0)}, ${hm(items[0].start)}</p>
-        <ul class="next">${T.DAYS.map((d, i) => `<li><span>${esc(T.PLANS[S.plans[i]].n)}</span><span>${d}</span></li>`).join('')}</ul></div></section>
+      return `<div class="stack"><section class="sign" data-k="drive"><div><p class="when"><span>Pickups start in</span></p><h1>${dur(left > 1440 ? left - left % 60 : left)}</h1><p class="sub">${dayName(0)}, ${hm(items[0].start)}</p>
+        <ul class="next">${T.DAYS.map((d, i) => `<li><span>${esc(planOn(i).n)}</span><span>${d}</span></li>`).join('')}</ul></div></section>
         ${installCard()}</div>
         <section class="block"><h2>Get ready</h2><ul class="rows">${listRow('before')}${listRow('packing')}${listRow('food')}</ul></section>
         <section class="block"><h2>See it on a trip day</h2><p class="quiet">Pick a day and time to see what this screen will show. Nothing you tick there is saved.</p><button class="btn" data-a="preview">Try a trip time</button></section>`;
@@ -164,7 +172,7 @@
       acts = `<div class="row"><button class="btn" data-a="open" data-id="${n.id}" data-day="${c.day}" data-fk="det">Details</button>${n.to ? dirBtn(n.to) : ''}</div>`;
     } else if (c.day < 4) {
       const t = dayItems(c.day + 1);
-      sign = `<section class="sign" data-k="home"><div><p class="when"><span>Tomorrow</span><span>${hm(t[0].start)} start</span></p><h1>${esc(T.PLANS[S.plans[c.day + 1]].n)}</h1><p class="sub">Nothing left on today’s plan.</p>${upcoming(t.slice(0, 3))}</div></section>`;
+      sign = `<section class="sign" data-k="home"><div><p class="when"><span>Tomorrow</span><span>${hm(t[0].start)} start</span></p><h1>${esc(planOn(c.day + 1).n)}</h1><p class="sub">Nothing left on today’s plan.</p>${upcoming(t.slice(0, 3))}</div></section>`;
     } else sign = `<section class="sign" data-k="drive"><div><p class="when"><span>${dayName(4)}</span></p><h1>That’s the trip</h1><p class="sub">Nothing left on the plan.</p></div></section>`;
     const movable = next.some(x => !x.pin);
     return `<div class="stack">${offline === 'ready' ? '' : installCard()}${sign}${acts}${warnings(c.day).map(w => `<p class="warn">${esc(w)}</p>`).join('')}</div>
@@ -172,14 +180,14 @@
       ${missed.length ? `<section class="block"><h2>Not ticked yet</h2><ul class="rows">${missed.map(x => `<li class="item"><button class="tick" role="checkbox" aria-checked="false" data-a="done" data-id="${x.id}" data-day="${c.day}" data-fk="m-${x.id}">${tickbox()}<span>${esc(x.n)}</span></button></li>`).join('')}</ul>${missed.length > 1 ? '<button class="link" data-a="doneall">Tick them all</button>' : ''}</section>` : ''}
       <section class="block"><h2>Today</h2><ul class="rows">
         <li><button class="go" data-a="change" data-day="${c.day}" data-fk="chg"><span><b>Change today’s plan</b><small>Weather, closures, tired legs</small></span><span class="end">${options(c.day).length ? 'Options' : ''}</span></button></li>
-        <li><button class="go" data-a="fullday" data-fk="full"><span><b>See the whole day</b><small>${esc(T.PLANS[S.plans[c.day]].n)}</small></span><span class="end">${items.filter(x => x.done).length} of ${items.length}</span></button></li>
+        <li><button class="go" data-a="fullday" data-fk="full"><span><b>See the whole day</b><small>${esc(planOn(c.day).n)}</small></span><span class="end">${items.filter(x => x.done).length} of ${items.length}</span></button></li>
         <li><div class="go"><b>Sunset</b><span class="end">${T.SUN[c.day][1]}</span></div></li></ul></section>`;
   }
 
   const dayTabs = (sel, a, extra = '') => `<div class="seg" role="group" aria-label="Day">${extra}${T.DAYS.map((d, i) => `<button data-a="${a}" data-day="${i}" data-fk="${a}${i}" aria-pressed="${sel === i}" aria-label="${dayName(i)}">${d}<small>${i + 2}</small></button>`).join('')}</div>`;
 
   function vPlan() {
-    const i = planDay, P = T.PLANS[S.plans[i]], c = clock(), items = dayItems(i), cur = c.day === i ? moment(c).cur : null, late = shiftOf(i), changed = S.plans[i] !== T.START[i];
+    const i = planDay, P = planOn(i), c = clock(), items = dayItems(i), cur = c.day === i ? moment(c).cur : null, late = shiftOf(i), changed = S.plans[i] !== T.START[i];
     return `${dayTabs(i, 'pday')}<div class="dayhead"><h1>${esc(P.n)}</h1><p class="quiet">${esc(P.drive)}. Sunrise ${T.SUN[i][0]}, sunset ${T.SUN[i][1]}.</p></div>
       <div class="stack"><div class="row"><button class="btn" data-a="change" data-day="${i}" data-fk="chg">Change plan</button><button class="btn" data-a="daymap" data-fk="dm">Map</button></div>
       ${late ? `<p class="quiet">Moved ${dur(late)} later. <button class="link" data-a="resetlate" data-day="${i}">Back to the original times</button></p>` : ''}${changed && !late ? '<p class="quiet">This is a backup plan.</p>' : ''}${warnings(i).map(w => `<p class="warn">${esc(w)}</p>`).join('')}</div>
@@ -198,19 +206,19 @@
 
   const dist = (a, b) => { const r = Math.PI / 180, x = (b[1] - a[1]) * Math.cos((a[0] + b[0]) / 2 * r), y = b[0] - a[0]; return Math.hypot(x, y) * 111.2; };
   const kmText = k => k < 1 ? `${Math.round(k * 100) * 10} m` : `${k < 10 ? k.toFixed(1) : Math.round(k)} km`;
-  const mapPlaces = () => T.PLANS[S.plans[mapDay]].places.map(id => ({ id, ...T.PLACES[id] }));
-  const helpHere = () => T.PLANS[S.plans[mapDay]].help || ['hden', 'hmtb', 'halb'];
+  const mapPlaces = () => planOn(mapDay).places.map(id => ({ id, ...T.PLACES[id] }));
+  const helpHere = () => planOn(mapDay).help || ['hden', 'hmtb', 'halb'];
   function placeRows() {
     const row = p => `<li><a class="go" href="${esc(mapsLink(p.id))}" target="_blank" rel="noopener"><span><b>${esc(p.n)}</b>${me ? `<small>${kmText(dist([me.lat, me.lon], p.at))} from you in a straight line</small>` : ''}</span><span class="end">Directions</span></a></li>`;
     return mapPlaces().map(row).join('') + helpHere().map(id => row({ id, ...T.PLACES[id] })).join('');
   }
   function vMap() {
-    return `${dayTabs(mapDay, 'mday')}<div class="map"><canvas tabindex="0" role="img" aria-label="Map of ${esc(T.PLANS[S.plans[mapDay]].n)}. The places are listed below."></canvas><div class="zoom"><button class="btn" data-a="zin" aria-label="Zoom in">+</button><button class="btn" data-a="zout" aria-label="Zoom out">−</button></div></div>
+    return `${dayTabs(mapDay, 'mday')}<div class="map"><canvas tabindex="0" role="img" aria-label="Map of ${esc(planOn(mapDay).n)}. The places are listed below."></canvas><div class="zoom"><button class="btn" data-a="zin" aria-label="Zoom in">+</button><button class="btn" data-a="zout" aria-label="Zoom out">−</button></div></div>
       <div class="row me"><button class="btn" data-a="locate" data-fk="loc">${watch !== null ? 'Hide me' : 'Where am I?'}</button><button class="btn" data-a="fit">Whole route</button></div><p class="quiet" id="memsg" style="margin-top:8px">${esc(meMsg || 'Works offline. It is a sketch for getting your bearings, not for turn-by-turn driving.')}</p>
       <section class="block"><h2>Places</h2><p class="quiet">Directions opens ${S.maps === 'apple' ? 'Apple Maps' : 'Google Maps'}. Without signal, that needs the offline maps on your to-do list.</p><ul class="rows" id="places" style="margin-top:8px">${placeRows()}</ul></section>
       <p class="quiet" style="margin-top:14px">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> and Natural Earth.</p>`;
   }
-  function startMap() { map = new TripMap(view.querySelector('canvas'), {}); map.me = me; const ps = mapPlaces(), have = new Set(ps.map(p => p.id)); ps.push(...['den', 'mtb', 'alb', 'koj', 'wil', 'perth'].filter(k => !have.has(k)).map(k => ({ id: k, extra: true, ...T.PLACES[k] })), ...helpHere().map(id => ({ id, ...T.PLACES[id] }))); map.set(T.PLANS[S.plans[mapDay]].route, ps); }
+  function startMap() { map = new TripMap(view.querySelector('canvas'), {}); map.me = me; const ps = mapPlaces(), have = new Set(ps.map(p => p.id)); ps.push(...['den', 'mtb', 'alb', 'koj', 'wil', 'perth'].filter(k => !have.has(k)).map(k => ({ id: k, extra: true, ...T.PLACES[k] })), ...helpHere().map(id => ({ id, ...T.PLACES[id] }))); map.set(planOn(mapDay).route, ps); }
   function stopWatch() { if (watch !== null) navigator.geolocation.clearWatch(watch); watch = null; }
 
   const goFresh = () => { if (S.go.at && nowMs() - S.go.at > 14 * 36e5) S.go = { at: 0, ok: {} }; return S.go.ok; };
@@ -287,13 +295,22 @@
   }
   function changeSheet(i) {
     const o = options(i), cur = missing(S.plans);
-    const effect = p => { const ch = p.map((v, n) => v !== S.plans[n] ? n : -1).filter(n => n >= 0), lost = missing(p).filter(x => !cur.includes(x)), got = cur.filter(x => !missing(p).includes(x)); return `<p class="quiet">${ch.map(n => `${T.DAYS_LONG[n]}: ${esc(T.PLANS[p[n]].n)}.`).join(' ')}${lost.length ? ` Leaves out ${listing(lost)}.` : ''}${got.length ? ` Brings back ${listing(got)}.` : ''}</p>`; };
+    const effect = p => { const ch = p.map((v, n) => v !== S.plans[n] ? n : -1).filter(n => n >= 0), lost = missing(p).filter(x => !cur.includes(x)), got = cur.filter(x => !missing(p).includes(x)); return `<p class="quiet">${ch.map(n => `${T.DAYS_LONG[n]}: ${esc(planOn(n, p[n]).n)}.`).join(' ')}${lost.length ? ` Leaves out ${listing(lost)}.` : ''}${got.length ? ` Brings back ${listing(got)}.` : ''}</p>`; };
     const back = !T.START.every((p, n) => p === S.plans[n]);
-    openSheet(`Change ${T.DAYS_LONG[i]}`, `<ul class="rows" style="margin-top:12px">${o.map(({ b, p }) => `<li class="opt"><h3>${esc(b.q)}</h3><p>${esc(b.a)}</p>${b.w ? `<p><b>${esc(b.w)}</b></p>` : ''}${effect(p)}<button class="btn" data-a="switch" data-id="${b.id}" data-day="${i}">Switch to this</button></li>`).join('')}${back ? `<li class="opt"><h3>Go back to the original plan</h3>${effect(T.START)}<button class="btn" data-a="original">Use the original plan</button></li>` : ''}${!o.length && !back ? '<li class="opt">There is no backup for this day.</li>' : ''}</ul>`, `Now: ${esc(T.PLANS[S.plans[i]].n)}`);
+    openSheet(`Change ${T.DAYS_LONG[i]}`, `<ul class="rows" style="margin-top:12px">${o.map(({ b, p }) => `<li class="opt"><h3>${esc(b.q)}</h3><p>${esc(b.a)}</p>${b.w ? `<p><b>${esc(b.w)}</b></p>` : ''}${effect(p)}<button class="btn" data-a="switch" data-id="${b.id}" data-day="${i}">Switch to this</button></li>`).join('')}${back ? `<li class="opt"><h3>Go back to the original plan</h3>${effect(T.START)}<button class="btn" data-a="original">Use the original plan</button></li>` : ''}${!o.length && !back ? '<li class="opt">There is no backup for this day.</li>' : ''}</ul>`, `Now: ${esc(planOn(i).n)}`);
+  }
+  // Switching during the day keeps the ticks and the delay for the part both plans share.
+  function carry(c, was) {
+    const now = dayItems(c.day), same = was.filter(x => x.start <= c.min).map(x => [x, now.find(y => y.n === x.n && y.base === x.base)]).filter(a => a[1]);
+    if (!same.length) return;
+    const done = S.done[c.day] = S.done[c.day] || {}; for (const [x, y] of same) if (x.done) done[y.id] = 1;
+    const late = Math.max(0, ...was.filter(x => x.start >= same[same.length - 1][0].start).map(x => x.late)), used = new Set(same.map(a => a[1].id)), next = now.find(y => !y.pin && !used.has(y.id) && y.start + late > c.min);
+    if (late && next) S.shift[c.day] = [{ from: next.id, min: late }];
   }
   function setPlans(p, msg) {
-    const old = copyOf([S.plans, S.shift]); p.forEach((v, n) => { if (v !== S.plans[n]) delete S.shift[n]; }); S.plans = p; save(); sheet.close(); render();
-    toast(msg, () => { [S.plans, S.shift] = old; save(); render(); });
+    const old = copyOf([S.plans, S.shift, S.done]), c = clock(), was = onTrip(c) && p[c.day] !== S.plans[c.day] && dayItems(c.day);
+    p.forEach((v, n) => { if (v !== S.plans[n]) delete S.shift[n]; }); S.plans = p; if (was) carry(c, was); save(); sheet.close(); render();
+    toast(msg, () => { [S.plans, S.shift, S.done] = old; save(); render(); });
   }
   function editSheet(n, id) {
     const s = S.lists[list][n], x = id ? s.items.find(y => y.id === id) : { n: '', q: '' };
